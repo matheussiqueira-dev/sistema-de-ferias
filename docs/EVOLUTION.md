@@ -1,6 +1,6 @@
 # Plano de Evolução — sistema-de-ferias
 
-> Documento vivo, revisado semanalmente. Última revisão: 2026-11-24.
+> Documento vivo, revisado semanalmente. Última revisão: 2026-12-01.
 > Regra central: nenhuma mudança entra sem estar ligada a um objetivo desta página e sem manter ou melhorar as métricas da seção 2.
 
 ## 1. Identidade do projeto
@@ -17,16 +17,16 @@
 
 | Verificação | Comando | Resultado | Data |
 | --- | --- | --- | --- |
-| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-11-24 |
-| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-11-24 |
-| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-11-24 |
-| Testes | `cd backend && npm test` | PASS: 62 passando / 0 falhando em 2 arquivos (Prisma substituído por mock, dados fictícios); frontend sem testes | 2026-11-24 |
-| Cobertura | `npm run test:coverage` (backend) | 92,30% de linhas no total (métrica do Node, inclui os arquivos de teste; no início do ciclo, 92,24%); `gerenciaController.js` 100%, `feriasService.js` 96,3%, `dashboardController.js` 70,5%, `feriasController.js` 30,8% (criação de solicitação depende de B14) | 2026-11-24 |
-| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-11-24 |
-| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 8 moderate (`minimatch` GHSA-g3hv-75wg-m249 e `glob` GHSA-3g3m-2fjr-6pw4, via ESLint e `sucrase`; `npm audit fix` sem `--force` não resolve). Next.js 15.5.28 tinha o aviso high GHSA-mfr8-8qww-v76h (ainda não refletido no `npm audit`), corrigido em `14c12b8`; sem mudança em 2026-11-24 | 2026-11-24 |
-| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); só execuções do Dependabot: a última de `glob`/`sucrase` com sucesso e a de `minimatch` com falha (2026-11-10); em 2026-11-17, `glob`/`sucrase` e `minimatch` com sucesso | 2026-11-24 |
+| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-12-01 |
+| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-12-01 |
+| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-12-01 |
+| Testes | `cd backend && npm test` | PASS: 75 passando / 0 falhando em 3 arquivos (Prisma substituído por mock, dados fictícios; no início do ciclo, 62); frontend sem testes | 2026-12-01 |
+| Cobertura | `npm run test:coverage` (backend) | 94,01% de linhas e 96,24% de ramos no total (métrica do Node, inclui os arquivos de teste; no início do ciclo, 92,30% de linhas e 96,90% de ramos: a queda de ramos vem dos arquivos de teste novos, com ramos de laço); `loginRateLimit.js` 100%, `feriasController.js` 54,9% (antes 30,8%; o restante depende de B14) | 2026-12-01 |
+| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-12-01 |
+| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 0 (no início do ciclo, 9: 1 critical `cross-spawn` GHSA-ghv9-86vm-4v8m, nova nesta semana, e 8 moderate `minimatch`/`glob`; corrigidas por `npm audit fix` sem `--force` em `cdc7cc5`) | 2026-12-01 |
+| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); só execuções do Dependabot (última em 2026-11-17, verde); PRs #12 e #13 do Dependabot abertos, agora redundantes com `cdc7cc5` | 2026-12-01 |
 
-Observações: **este documento descreve falhas e não deve ser publicado; o repositório está privado (conferido na API do GitHub em 2026-11-03).** Desde 2026-11-03 a API exige sessão: cookie HttpOnly com JWT, `JWT_SECRET` obrigatório na inicialização e `GESTOR_TIPOS_USUARIO` com os IDs de `tipo_user` de gestão. Sem esse valor ninguém acessa painel, gerências nem cadastro: os IDs não estão no repositório e precisam vir do dono (seção 9). Nenhum fluxo foi exercitado contra banco real; a integração entre frontend e API foi conferida por tipos e build, sem navegador. As descrições abaixo são da baseline de 2026-10-23 e ainda valem onde não citam autenticação. Por leitura do código: `POST /nova-senha` (`backend/src/routes/authRoutes.js:7` → `authController.js:40-73`) troca a senha de qualquer matrícula sem senha atual e registra a senha recebida em texto puro no log (`authController.js:47-48`); `POST /register` (`server.js:80`) é público; rotas de gerências e painel devolvem nome e matrícula sem autenticação; o login distingue usuário inexistente de senha errada (enumeração); a rota `/login` está duplicada (`server.js:33` e `:38`); `server.js:23-26` registra todas as URLs. Até 2026-11-10 o README descrevia uma versão anterior (backend TypeScript, frontend estático, compose e seed) e continha contas por papel com senha e credenciais do Adminer; reescrito em 2026-11-17 (`4a7571b`), esses dados seguem no histórico. Há dados institucionais reais no HEAD (logotipo em `frontend/public/` e `frontend/assets/`, referenciado em `frontend/components/Form/loginform.tsx:57`, e o nome do órgão em `.gitignore:18`) e uma matrícula fixa em `frontend/components/solicitacao_ferias.tsx:31`; nenhum valor é reproduzido aqui. `nova-senha/page.tsx` e `periodo-aquisitivo/page.tsx` estão vazios. Nenhuma rota foi executada contra banco.
+Observações: **em 2026-12-01 a API do GitHub informa visibilidade `public`** (em 2026-11-03 constava `private`; a data da mudança não é conhecida). Por isso este documento passa a descrever achados ainda não corrigidos só de forma genérica, e O1 volta a ativo. A API exige sessão: cookie HttpOnly com JWT, `JWT_SECRET` obrigatório na inicialização e `GESTOR_TIPOS_USUARIO` com os IDs de `tipo_user` de gestão (os IDs precisam vir do dono, seção 9). Desde 2026-12-01 há limite de falhas de login por IP e por matrícula (`6b9f4a6`). Nenhum fluxo foi exercitado contra banco real; a integração entre frontend e API foi conferida por tipos e build, sem navegador. Os achados de autenticação da baseline de 2026-10-23 foram corrigidos em 2026-11-03 (B2–B4). Pendências conhecidas, sem detalhes: há dados institucionais no HEAD e dados sensíveis no histórico (O6/B5), e a gravação da solicitação de férias não funciona contra o schema (B14). `nova-senha/page.tsx` e `periodo-aquisitivo/page.tsx` estão vazios.
 
 ## 3. Histórico e trajetória
 
@@ -45,12 +45,12 @@ Cada objetivo tem métrica, baseline e meta. Atingida a meta, o objetivo sai do 
 
 | # | Eixo | Objetivo | Métrica | Baseline | Meta | Prioridade | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| O1 | Segurança | Eliminar a exposição pública e as falhas exploráveis | rotas sensíveis sem autenticação; segredos/credenciais no HEAD e no histórico | todas as rotas abertas; credenciais no README e no histórico | 0 rotas sensíveis abertas; repositório privado ou histórico purgado (decisão do dono) | P0 | monitorado (meta atingida em 2026-11-03, `03a00b4`: 14 rotas com sessão testadas; repositório privado) |
+| O1 | Segurança | Eliminar a exposição pública e as falhas exploráveis | rotas sensíveis sem autenticação; segredos/credenciais no HEAD e no histórico | todas as rotas abertas; credenciais no README e no histórico | 0 rotas sensíveis abertas; repositório privado ou histórico purgado (decisão do dono) | P0 | ativo (reaberto em 2026-12-01: o repositório está público e o histórico não foi purgado; rotas seguem com sessão desde `03a00b4`, limite de login em `6b9f4a6`) |
 | O2 | Funcionamento | Build e typecheck verdes | `npm run build`, `tsc --noEmit`, `npm run lint` | FAIL / 1 erro / 11 erros | PASS / 0 / 0 | P0 | monitorado (meta atingida em 2026-11-03, `56446c0`; build com fonte simulada) |
 | O3 | Segurança | Dependências sem vulnerabilidade crítica | critical+high (prod) | backend 10, frontend 7 | 0 critical e 0 high nos dois pacotes | P1 | monitorado (meta atingida em 2026-10-28, `fe4ab18` e `13c7289`) |
 | O4 | Cobertura de testes | Testar regras de férias e autorização | nº de testes; cobertura de `feriasService.js` e controllers | 46 testes; 63,3% (2026-11-03) | ≥ 20 testes; ≥ 70% de linhas no backend | P1 | monitorado (meta atingida em 2026-11-10, `9373853`: 61 testes, 92,3% de linhas) |
 | O5 | Qualidade/Manutenibilidade | README e manifests verdadeiros | divergências entre README e código; dependências sem uso | README de versão removida; 5 dependências sem uso | README descreve o código atual; 0 dependências sem uso | P2 | monitorado (meta atingida em 2026-11-24: README reescrito em `4a7571b`, 0 dependências sem uso por conferência de imports e B13 em `d942b41`) |
-| O6 | Dados e privacidade | Nenhum dado institucional ou pessoal real no repositório | ocorrências de nome do órgão, siglas, logotipo e matrícula fixa | presentes no HEAD | 0 ocorrências (dados fictícios) se o projeto for publicado | P0 | ativo |
+| O6 | Dados e privacidade | Nenhum dado institucional ou pessoal real no repositório | ocorrências de dados institucionais no HEAD | presentes no HEAD | 0 ocorrências (dados fictícios) | P0 | ativo (2026-12-01, `8600573`: nome do órgão retirado do `.gitignore`; restam itens que dependem do dono) |
 
 ## 5. Guardrails
 
@@ -59,6 +59,7 @@ Cada objetivo tem métrica, baseline e meta. Atingida a meta, o objetivo sai do 
 - Upgrade de versão major, mudança de arquitetura, remoção de funcionalidade e alteração de deploy exigem aprovação do dono (entram em "Decisões pendentes").
 - No máximo uma feature nova por semana, de risco baixo, atrás de testes.
 - Nenhuma evolução funcional antes da decisão sobre visibilidade (O1): só correções de segurança.
+- Com o repositório público, achados de segurança ou privacidade ainda não corrigidos aparecem aqui só como objetivo e critério de aceite, sem caminho, linha ou descrição de exploração.
 - Nenhum valor sensível (e-mail institucional, senha, matrícula, código de cargo) em commits, issues, PRs ou documentos; achados citam apenas `caminho:linha`.
 - Testes e desenvolvimento só com dados fictícios e banco local descartável; nunca contra o banco do órgão.
 - Reescrita de histórico (purga) só com aprovação explícita e separada do dono.
@@ -67,11 +68,11 @@ Cada objetivo tem métrica, baseline e meta. Atingida a meta, o objetivo sai do 
 
 - P0 = quebra funcionamento/segurança · P1 = risco alto · P2 = qualidade · P3 = melhoria
 
-- [x] **B1 (P0, O1)** (2026-11-03; visibilidade `private` conferida na API do GitHub; publicação segue dependendo de sanitização) Decidir a visibilidade: tornar o repositório privado ou sanitizar — decisão registrada; se privado, visibilidade conferida no GitHub.
+- [ ] **B1 (P0, O1)** (reaberto em 2026-12-01: a API do GitHub informa `public`; em 2026-11-03 constava `private`) Decidir a visibilidade: tornar o repositório privado ou sanitizar — decisão registrada; se privado, visibilidade conferida no GitHub.
 - [x] **B2 (P0, O1)** (2026-11-03, `03a00b4`, `abfa6dc`; cookie HttpOnly em vez de token no navegador; servidor só acessa os próprios dados) Exigir autenticação (JWT com segredo obrigatório por variável) em todas as rotas exceto login, com papéis servidor/gerente/secretaria — testes de rota: 401 sem token e 403 com papel insuficiente em cada rota.
 - [x] **B3 (P0, O1)** (2026-11-03, `03a00b4`; matrícula vem da sessão, senha atual exigida) Reescrever `POST /nova-senha`: exige sessão e senha atual (ou token de redefinição de uso único) e nunca registra senha ou hash no log — teste de troca negada sem credencial; `grep -n "console.log" authController.js` sem campos de senha.
 - [x] **B4 (P0, O1)** (2026-11-03, `03a00b4`; rota duplicada removida de `server.js`, que também devolvia o hash) Fechar `POST /register` (somente papel administrativo) e unificar a rota `/login` duplicada com mensagem única para falha — testes de registro anônimo negado e resposta idêntica para usuário inexistente e senha errada.
-- [ ] **B5 (P0, O6)** (parcial 2026-11-03: matrícula fixa do formulário substituída pela sessão; parcial 2026-11-17, `4a7571b`: README sem contas, senhas, credenciais do Adminer e nome do órgão; faltam logotipo, `.gitignore:18` e purga do histórico) Remover do HEAD credenciais e dados institucionais (contas do README, credenciais do Adminer, logotipo, siglas, lista de gerências, matrícula fixa) e planejar a purga do histórico — busca por cada padrão sem resultado no HEAD; plano de purga aprovado à parte.
+- [ ] **B5 (P0, O6)** (parcial 2026-11-03 e 2026-11-17, `4a7571b`; parcial 2026-12-01, `8600573`: nome do órgão fora do `.gitignore`) Remover do HEAD os dados institucionais restantes e planejar a purga do histórico — busca por cada padrão sem resultado no HEAD; plano de purga aprovado à parte. Itens restantes dependem do dono (seção 9).
 - [x] **B6 (P0, O2)** (2026-11-03, `abfa6dc`, `56446c0`) Corrigir os 11 erros de lint, o erro de tipos em `alterar-senha/page.tsx` e as páginas vazias (`nova-senha`, `periodo-aquisitivo`) — `npm run lint`, `tsc --noEmit` e `npm run build` com exit 0.
 - [x] **B7 (P1, O3)** (2026-10-28, `fe4ab18`, `13c7289`; `bcrypt` removido em 2026-11-03, `03a00b4`) Atualizar dependências na mesma major (`express` 4.x, `next` 15.5.x, `axios`, `form-data`) e remover `bcrypt` em favor de `bcryptjs` — `npm audit --omit=dev` com 0 critical e 0 high nos dois pacotes.
 - [ ] **B8 (P1, O2)** Trocar `next/font/google` por fontes locais — `npm run build` sem acesso a `fonts.googleapis.com`.
@@ -79,10 +80,11 @@ Cada objetivo tem métrica, baseline e meta. Atingida a meta, o objetivo sai do 
 - [ ] **B10 (P1, O2)** Criar CI com jobs `api` (testes, audit) e `web` (lint, typecheck, build) — dois jobs verdes no PR.
 - [x] **B11 (P2, O5)** (2026-11-24: `depcheck` não pôde ser executado no ambiente; no lugar dele, script que cruza cada dependência declarada com imports, `require` e arquivos de configuração: só sobraram ferramentas e pares sem import direto, `prisma` CLI, `react-dom`, `@types/*`, `typescript`, `eslint`, `eslint-config-next`, `postcss` e `autoprefixer`, todos em uso; parcial em 2026-11-10, `f7c66cb`: `@prisma/client`, `prisma` e `cors` removidos do frontend; 2026-11-17: `87d064a` remove `date-fns-tz`, `ts-node`, `typescript`, `@types/express` e `@types/jsonwebtoken` da API e três pacotes Font Awesome e `recharts` da web, sem import no código; `4a7571b` README reescrito; falta rodar `depcheck`, não executado neste ambiente) Reescrever o README para o código atual (Next.js + Express JS), sem credenciais, e remover dependências sem uso (`jsonwebtoken` até B2, `@prisma/client`, `prisma`, `cors` no frontend) — README conferido contra `package.json`; `npx depcheck` sem itens não usados.
 - [x] **B12 (P2, O5)** (2026-11-17, `87d064a` e `7d4e025`: `solicitacaoRoutes.js` removido, pois não carregava e o frontend não usa as rotas; teste confirma 404 nas quatro rotas; parcial em 2026-11-10, `9373853`: `GET /gerencias/:sigla/funcionarios` respondia 500 sempre que havia férias, porque formatava um campo inexistente; agora devolve `MES_FIM` como data, igual a `/gerencias/emferias`, com teste) Montar ou remover `solicitacaoRoutes.js` (import sem extensão, `prisma` não importado) e corrigir `gerenciaController.js:94-95` (`ferias.MES` inexistente) — teste de rota cobre o caminho corrigido.
-- [ ] **B14 (P1, O1)** Corrigir `criarSolicitacaoFerias`, que grava em `periodos` campos inexistentes no schema (`MATRICULA`, `PERIODO_AQUISITIVO`, `DIAS_SOL`, `MES`, `ANO`), e validar datas no servidor — teste de rota com Prisma mockado confere o payload contra o schema; solicitação concluída em banco descartável.
-- [ ] **B15 (P1, O1)** Limitar tentativas de login por IP e matrícula — teste recebe 429 após o limite.
-- [ ] **B16 (P2, O5)** Decidir o destino de `backend/src/controllers/solicitacaoController.js` (aprovação por gerente e secretaria, hoje sem rota, com códigos de cargo fixos): montar atrás de `requireGestor` com testes ou remover — decisão do dono (seção 9).
-- [ ] **B17 (P3, O3)** Acompanhar a correção de `minimatch`/`glob` na cadeia do ESLint (8 moderate, só dev) e a falha recorrente do Dependabot de `minimatch` — `npm audit` do frontend sem moderate.
+- [ ] **B14 (P1, O1)** (parcial 2026-12-01, `46f03c0`: datas, período, ano e matrícula validados no servidor antes de acessar o banco, 7 testes de rota) Fazer a gravação da solicitação de férias funcionar contra o schema — teste de rota com Prisma mockado confere o payload contra o schema; solicitação concluída em banco descartável. O destino das datas solicitadas no modelo de dados depende do dono (seção 9).
+- [x] **B15 (P0, O1)** (2026-12-01, `6b9f4a6`, `cbb21c0`; sem dependência nova: contador em memória por processo, 5 falhas por matrícula e 20 por IP em 15 min, só respostas 401 contam, sucesso zera a matrícula; 6 testes) Limitar tentativas de login por IP e matrícula — teste recebe 429 após o limite.
+- [ ] **B16 (P2, O5)** Decidir o destino do controller de aprovação por gerente e secretaria, hoje sem rota: montar atrás de `requireGestor` com testes ou remover — decisão do dono (seção 9).
+- [x] **B17 (P3, O3)** (2026-12-01, `cdc7cc5`: `npm audit fix` sem `--force` passou a resolver; `@typescript-eslint` 8.74.0, `cross-spawn` 7.1.2, `sucrase` 3.35.1; frontend com 0 vulnerabilidades, inclusive dev) Acompanhar a correção de `minimatch`/`glob` na cadeia do ESLint — `npm audit` do frontend sem moderate.
+- [ ] **B18 (P3, O3)** Fechar os PRs #12 e #13 do Dependabot, redundantes com `cdc7cc5` — PRs fechados ou rebaseados sem diff (decisão do dono, sem ação automática).
 - [x] **B13 (P3, O5)** (2026-11-24, `d942b41`; metadados da página, `lang="pt-BR"`, README do frontend, `postcss.config.mjs` sem uso removido, pois o Next carrega `postcss.config.js` primeiro; nomes de pacote neutros; `next.config.ts` mantido, já sem resíduo funcional) Limpar resíduos de template (`layout.tsx`, `frontend/README.md`, `next.config.ts`, `postcss.config` duplicado) e corrigir `package.json` do backend (`name`, `license` MIT, scripts `dev`/`start`) — arquivos coerentes com o `LICENSE`.
 
 ## 7. Radar técnico
@@ -91,6 +93,10 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 
 | Data | Item | Fonte | Veredito (adotar / avaliar / descartar) | Motivo |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | `cross-spawn` GHSA-ghv9-86vm-4v8m (critical, só dev via ESLint/`foreground-child`; lock em 7.0.6) | https://github.com/advisories/GHSA-ghv9-86vm-4v8m | adotado | correção na mesma major (7.1.2) via `npm audit fix`, `cdc7cc5` (O3) |
+| 2026-12-01 | Next.js 15.5.29 segue a tag `backport`; última de segurança é a de novembro (sem release de dezembro até hoje); `latest` em 16.4.6 | https://nextjs.org/blog/november-2026-security-release | monitorar | lock já em 15.5.29; 16 é major (seção 9) |
+| 2026-12-01 | Axios 1.21.1, Express 4.22.3, Prisma 6.19.3 (npm registry) | https://www.npmjs.com/package/axios | avaliar | sem aviso no `npm audit`; patch/minor de Axios e Prisma aceitáveis via Dependabot |
+| 2026-12-01 | Limite de login sem dependência (no lugar de `express-rate-limit`) | https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html | adotado | B15/O1; processo único, sem armazenamento compartilhado; com várias instâncias, rever |
 | 2026-11-24 | Next.js 15.5.29 segue a tag `backport` (sem release nova da linha 15 após 2026-11-03) | https://www.npmjs.com/package/next | monitorar | lock já em 15.5.29 |
 | 2026-11-24 | Axios 1.21.1 (lock em 1.21.0) | https://www.npmjs.com/package/axios | avaliar | patch sem aviso no `npm audit --omit=dev`; aceitar via Dependabot |
 | 2026-11-17 | Next.js 15.5.29 (security release de novembro: GHSA-mfr8-8qww-v76h high e seis medium; lock estava em 15.5.28) | https://nextjs.org/blog/november-2026-security-release | adotado | patch da mesma linha (O3), aplicado em `14c12b8`; o app não usa Cache Components, mas o aviso high cai na meta de 0 high |
@@ -120,18 +126,19 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 
 ## 9. Decisões pendentes do dono
 
-- O sistema esteve ou está em uso real, com dados reais? O repositório já está privado; publicar exige sanitizar.
+- **Urgente: o repositório está público (API do GitHub, 2026-12-01).** Foi intencional? Se não, voltar a privado nas configurações do GitHub; se sim, decidir a purga do histórico (credenciais antigas do README e dados institucionais) e trocar qualquer senha que tenha existido em ambiente real.
+- O sistema esteve ou está em uso real, com dados reais? Publicar exige sanitizar.
 - **Quais `ID_TIPO_USER` são de gestão?** Sem `GESTOR_TIPOS_USUARIO` o painel, as gerências e o cadastro ficam bloqueados para todos.
 - Há autorização do órgão para publicar uma versão derivada, mesmo com dados fictícios?
-- A matrícula fixa em `solicitacao_ferias.tsx:31` pertence a uma pessoa real (entra na purga do histórico)?
+- A matrícula que ficava fixa no formulário (removida do HEAD em 2026-11-03) pertence a uma pessoa real (entra na purga do histórico)?
 - Existe fork ou clone público que exija pedido de remoção ao GitHub?
 - As contas e a senha do README existiram em algum ambiente real (trocar antes de qualquer outra ação)?
 - O projeto entra no portfólio depois de sanitizado?
-- B15 (limite de tentativas de login) está ligado a O1, já monitorado: reabrir O1 para executá-lo no próximo ciclo?
 - Aprova a purga do histórico e os upgrades de dependências listados em B7?
-- `solicitacaoController.js` (aprovação por gerente e secretaria) nunca foi montado em rota e perdeu o arquivo de rotas (`solicitacaoRoutes.js`, removido): montar com testes (B16/F5) ou remover? Os códigos de cargo fixos no arquivo são reais?
-- B14 (gravação de solicitação com campos fora do schema) e B15 estão ligados a O1, já monitorado: reabrir O1 ou criar objetivo de funcionamento para corrigi-los no próximo ciclo?
-- O logotipo e o nome do órgão em `.gitignore:18` podem sair do HEAD (B5)? A troca do logotipo muda a tela de login.
+- O controller de aprovação por gerente e secretaria, sem rota: montar com testes (B16/F5) ou remover? Os códigos de cargo nele são reais?
+- B14: onde o modelo de dados deve guardar as datas solicitadas antes da aprovação (hoje só existem no registro de gozo, criado na aprovação)?
+- O logotipo institucional pode sair do HEAD (B5)? A troca muda a tela de login.
+- Fechar os PRs #12 e #13 do Dependabot (B18)?
 
 ## 10. Registro semanal
 
@@ -142,3 +149,4 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 | 2026-11-17 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot); sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | `14c12b8` Next.js 15.5.29 (aviso high); `87d064a` dependências sem uso e remoção de `solicitacaoRoutes.js`; `7d4e025` teste das rotas antigas; `4a7571b` README | testes 61 → 62; cobertura 92,24% → 92,30%; dependências diretas 33 → 24 (API 13 → 8, web 20 → 16); lint, tipos, build e audit prod iguais | B14, B16 (aguarda o dono), B11 (`depcheck`), B13; B5 e IDs de gestão aguardam o dono |
 | 2026-11-10 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | `9373853` data final das férias por gerência e testes de gestão; `f7c66cb` dependências sem uso do frontend | testes 46 → 61; cobertura 63,3% → 92,3%; dev audit frontend 16 → 8 moderate | B14, B12 (rota de solicitação), B15 (aguarda reabrir O1); B5 e IDs de gestão aguardam o dono |
 | 2026-11-24 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot, verde); sem feature (guardrail: só segurança e correção até a decisão de visibilidade); `depcheck` substituído por conferência de imports | `d942b41` resíduos de template e metadados dos pacotes (B13); B11 concluído | testes 62 → 62; cobertura 92,30% (igual); lint 0 erros/8 avisos (igual); build PASS; audit prod 0, dev 8 moderate (igual); O5 → monitorado | B14/B15 (pedem reabrir O1), B16 e B5 aguardam o dono; B8/B10 em objetivo monitorado |
+| 2026-12-01 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot); visibilidade `public` detectada, O1 e B1 reabertos e documento sanitizado; sem feature (guardrail: só segurança e correção) | `cdc7cc5` advisories de dev do frontend (B17); `6b9f4a6` e `cbb21c0` limite de login (B15); `46f03c0` validação da solicitação (B14 parcial); `8600573` `.gitignore` (B5 parcial) | testes 62 → 75; cobertura de linhas 92,30% → 94,01% (ramos 96,90% → 96,24%, ver seção 2); lint 0 erros/8 avisos (igual); build PASS; audit dev frontend 9 (1 critical) → 0; prod 0 | visibilidade (dono, urgente); B14 e B5 aguardam o dono; B8/B10 |
