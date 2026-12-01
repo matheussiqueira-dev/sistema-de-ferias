@@ -19,9 +19,33 @@ export const getPeriodosValidos = async (req, res) => {
   }
 };
 
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function parseDataIso(valor) {
+  if (typeof valor !== "string" || !DATA_ISO.test(valor)) return null;
+  const data = new Date(`${valor}T00:00:00Z`);
+  // Rejeita datas inexistentes (ex.: 2026-02-30), que o Date normaliza para outro dia.
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor ? data : null;
+}
+
+// Valida o corpo da solicitação antes de qualquer acesso ao banco.
+export function validarSolicitacao({ matricula, periodo, dataInicio, dataFim, ano } = {}) {
+  if (typeof matricula !== "string" || !matricula.trim()) return "Matrícula inválida.";
+  if (typeof periodo !== "string" || !periodo.trim()) return "Período aquisitivo inválido.";
+  const inicio = parseDataIso(dataInicio);
+  const fim = parseDataIso(dataFim);
+  if (!inicio || !fim) return "Datas devem estar no formato AAAA-MM-DD.";
+  if (fim < inicio) return "A data final não pode ser anterior à data inicial.";
+  if (!/^\d{4}$/.test(String(ano ?? ""))) return "Ano inválido.";
+  return null;
+}
+
 // Cria uma nova solicitação de férias
 export const criarSolicitacaoFerias = async (req, res) => {
-  const { matricula, periodo, dataInicio, dataFim, ano } = req.body;
+  const { matricula, periodo, dataInicio, dataFim, ano } = req.body ?? {};
+
+  const erro = validarSolicitacao({ matricula, periodo, dataInicio, dataFim, ano });
+  if (erro) return res.status(400).json({ message: erro });
 
   try {
     // Verifica se o funcionário existe

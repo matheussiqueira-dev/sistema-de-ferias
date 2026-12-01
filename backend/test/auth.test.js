@@ -212,6 +212,34 @@ describe('papéis', () => {
   });
 });
 
+describe('POST /solicitar-ferias/solicitacao (validação)', () => {
+  const VALIDA = { matricula: '1001', periodo: '2025/2026', dataInicio: '2026-07-01', dataFim: '2026-07-30', ano: '2026' };
+
+  const INVALIDAS = [
+    ['sem período', { periodo: '' }],
+    ['data em outro formato', { dataInicio: '01/07/2026' }],
+    ['data inexistente', { dataFim: '2026-02-30' }],
+    ['data final antes da inicial', { dataInicio: '2026-07-30', dataFim: '2026-07-01' }],
+    ['ano inválido', { ano: '26' }],
+    ['matrícula numérica', { matricula: 1001 }],
+  ];
+
+  for (const [caso, campos] of INVALIDAS) {
+    it(`responde 400 com ${caso}`, async () => {
+      const cookie = await loginAs(campos.matricula === 1001 ? GESTOR : SERVIDOR);
+      const res = await request('/solicitar-ferias/solicitacao', { cookie, body: { ...VALIDA, ...campos } });
+      assert.equal(res.status, 400);
+      assert.ok((await res.json()).message);
+    });
+  }
+
+  it('corpo válido segue para a busca do funcionário', async () => {
+    const cookie = await loginAs(SERVIDOR);
+    const res = await request('/solicitar-ferias/solicitacao', { cookie, body: VALIDA });
+    assert.equal(res.status, 404);
+  });
+});
+
 describe('POST /nova-senha', () => {
   it('troca a própria senha com a senha atual, ignorando matrícula no corpo', async () => {
     const cookie = await loginAs(SERVIDOR);
