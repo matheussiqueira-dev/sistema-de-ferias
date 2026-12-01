@@ -15,7 +15,7 @@ backend/prisma/migrations/
 npm-debug.log*
 
 # Frontend assets (logo provided externally)
-frontend/assets/logo-jaboatao.png
+frontend/assets/logo-*.png
 
 # Local plugin data
 .cto-toolkit/
