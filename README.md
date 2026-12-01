@@ -11,7 +11,7 @@ Sistema interno para solicitação e acompanhamento de férias de servidores:
 - **API** (`backend/`): Node.js 22 (ESM, JavaScript), Express 4, Prisma 6 com PostgreSQL (schema `sist_ferias`), `bcryptjs`, `jsonwebtoken` e `date-fns`. Testes com o test runner nativo do Node (`node --test`), com o Prisma substituído por mock.
 - **Web** (`frontend/`): Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3, Axios e Font Awesome.
 
-A sessão fica em cookie HttpOnly assinado com JWT. O frontend envia o cookie em todas as chamadas (`withCredentials`).
+A sessão fica em cookie HttpOnly assinado com JWT. O frontend envia o cookie em todas as chamadas (`withCredentials`). Falhas de login são limitadas por IP e por matrícula (resposta 429 com `Retry-After`; contador em memória por processo).
 
 ## Requisitos
 

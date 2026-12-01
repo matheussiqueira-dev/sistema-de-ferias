@@ -5,8 +5,9 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import feriasRoutes from './routes/feriasRoutes.js';
 import gerenciaRoutes from './routes/gerenciaRoutes.js';
 import { requireAuth, requireGestor } from './middleware/auth.js';
+import { createLoginRateLimit } from './middleware/loginRateLimit.js';
 
-export function createApp() {
+export function createApp({ loginRateLimit = createLoginRateLimit() } = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -27,6 +28,7 @@ export function createApp() {
   app.use('/solicitar-ferias', requireAuth, feriasRoutes);
   app.use('/tela', requireAuth, requireGestor, dashboardRoutes);
   app.use('/gerencias', requireAuth, requireGestor, gerenciaRoutes);
+  app.post('/login', loginRateLimit);
   app.use('/', authRoutes);
 
   return app;
