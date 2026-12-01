@@ -90,4 +90,29 @@ describe('limite de tentativas de login', () => {
     }
     assert.equal((await login('3003', SENHA)).status, 200);
   });
+
+  it('descarta contadores vencidos quando o mapa passa do limite de poda', () => {
+    let tempo = 0;
+    const limiter = createLoginRateLimit({ windowMs: 10, maxPerMatricula: 1, pruneThreshold: 1, now: () => tempo });
+    const finish = [];
+    const res = {
+      statusCode: 401,
+      on: (_evento, fn) => finish.push(fn),
+      set: () => {},
+      status(code) {
+        this.blocked = code;
+        return { json: () => {} };
+      },
+    };
+    const next = mock.fn();
+    limiter({ ip: '10.0.0.1', body: { matricula: '1' } }, res, next);
+    finish.forEach((fn) => fn());
+    limiter({ ip: '10.0.0.2', body: { matricula: '1' } }, res, next);
+    assert.equal(res.blocked, 429);
+    tempo = 20;
+    res.blocked = undefined;
+    limiter({ ip: '10.0.0.3', body: { matricula: '1' } }, res, next);
+    assert.equal(res.blocked, undefined);
+    assert.equal(next.mock.callCount(), 2);
+  });
 });

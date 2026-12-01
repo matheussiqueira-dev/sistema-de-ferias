@@ -3,12 +3,13 @@
 const DEFAULT_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_MAX_PER_MATRICULA = 5;
 const DEFAULT_MAX_PER_IP = 20;
-const PRUNE_THRESHOLD = 10_000;
+const DEFAULT_PRUNE_THRESHOLD = 10_000;
 
 export function createLoginRateLimit({
   windowMs = DEFAULT_WINDOW_MS,
   maxPerMatricula = DEFAULT_MAX_PER_MATRICULA,
   maxPerIp = DEFAULT_MAX_PER_IP,
+  pruneThreshold = DEFAULT_PRUNE_THRESHOLD,
   now = Date.now,
 } = {}) {
   const failures = new Map();
@@ -24,7 +25,7 @@ export function createLoginRateLimit({
   };
 
   const prune = () => {
-    if (failures.size < PRUNE_THRESHOLD) return;
+    if (failures.size < pruneThreshold) return;
     const time = now();
     for (const [key, entry] of failures) {
       if (entry.resetAt <= time) failures.delete(key);
