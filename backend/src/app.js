@@ -5,9 +5,12 @@ import dashboardRoutes from './routes/dashboardRoutes.js';
 import feriasRoutes from './routes/feriasRoutes.js';
 import gerenciaRoutes from './routes/gerenciaRoutes.js';
 import { requireAuth, requireGestor } from './middleware/auth.js';
-import { createLoginRateLimit } from './middleware/loginRateLimit.js';
+import { createLoginRateLimit, createPasswordChangeRateLimit } from './middleware/loginRateLimit.js';
 
-export function createApp({ loginRateLimit = createLoginRateLimit() } = {}) {
+export function createApp({
+  loginRateLimit = createLoginRateLimit(),
+  passwordChangeRateLimit = createPasswordChangeRateLimit(),
+} = {}) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -29,6 +32,7 @@ export function createApp({ loginRateLimit = createLoginRateLimit() } = {}) {
   app.use('/tela', requireAuth, requireGestor, dashboardRoutes);
   app.use('/gerencias', requireAuth, requireGestor, gerenciaRoutes);
   app.post('/login', loginRateLimit);
+  app.post('/nova-senha', requireAuth, passwordChangeRateLimit);
   app.use('/', authRoutes);
 
   return app;
