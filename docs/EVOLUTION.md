@@ -1,6 +1,6 @@
 # Plano de Evolução — sistema-de-ferias
 
-> Documento vivo, revisado semanalmente. Última revisão: 2026-12-08.
+> Documento vivo, revisado semanalmente. Última revisão: 2026-12-15.
 > Regra central: nenhuma mudança entra sem estar ligada a um objetivo desta página e sem manter ou melhorar as métricas da seção 2.
 
 ## 1. Identidade do projeto
@@ -17,14 +17,14 @@
 
 | Verificação | Comando | Resultado | Data |
 | --- | --- | --- | --- |
-| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-12-08 |
-| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-12-08 |
-| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-12-08 |
-| Testes | `cd backend && npm test` | PASS: 79 passando / 0 falhando em 4 arquivos (Prisma substituído por mock, dados fictícios; em 2026-12-01, 75); frontend sem testes | 2026-12-08 |
-| Cobertura | `npm run test:coverage` (backend) | 94,40% de linhas e 96,46% de ramos no total (métrica do Node, inclui os arquivos de teste; em 2026-12-01, 94,01% e 96,24%); `app.js` e `loginRateLimit.js` 100% de linhas, `feriasController.js` 54,9% (o restante depende de B14) | 2026-12-08 |
-| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-12-08 |
-| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 0 (no início do ciclo, 9: 1 critical `cross-spawn` GHSA-ghv9-86vm-4v8m, nova nesta semana, e 8 moderate `minimatch`/`glob`; corrigidas por `npm audit fix` sem `--force` em `cdc7cc5`; em 2026-12-01 o GitHub acusava 1 alerta moderate do Dependabot; a API de alertas segue inacessível neste ambiente (403): não verificado, ver B19) | 2026-12-08 |
-| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); no último commit da branch padrão antes deste ciclo, 2 check runs do Dependabot, verdes (2026-12-01); PRs #12 e #13 do Dependabot fechados pelo próprio Dependabot em 2026-12-01, sem merge | 2026-12-08 |
+| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-12-15 |
+| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-12-15 |
+| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-12-15 |
+| Testes | `cd backend && npm test` | PASS: 79 passando / 0 falhando em 4 arquivos (Prisma substituído por mock, dados fictícios; sem mudança); frontend sem testes | 2026-12-15 |
+| Cobertura | `npm run test:coverage` (backend) | 94,40% de linhas e 96,46% de ramos no total (métrica do Node, inclui os arquivos de teste; sem mudança) | 2026-12-15 |
+| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-12-15 |
+| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 0; alerta moderate do Dependabot citado em 2026-12-01 segue não verificado (API de alertas inacessível, B19) | 2026-12-15 |
+| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); nenhum check run em `854cab0`; nenhum PR aberto; visibilidade ainda `public` | 2026-12-15 |
 
 Observações: **em 2026-12-01 a API do GitHub informa visibilidade `public`** (em 2026-11-03 constava `private`; a data da mudança não é conhecida). Por isso este documento passa a descrever achados ainda não corrigidos só de forma genérica, e O1 volta a ativo. A API exige sessão: cookie HttpOnly com JWT, `JWT_SECRET` obrigatório na inicialização e `GESTOR_TIPOS_USUARIO` com os IDs de `tipo_user` de gestão (os IDs precisam vir do dono, seção 9). Desde 2026-12-01 há limite de falhas de login por IP e por matrícula (`6b9f4a6`); desde 2026-12-08, também na troca de senha, por IP e pela matrícula da sessão (`aef1153`). Nenhum fluxo foi exercitado contra banco real; a integração entre frontend e API foi conferida por tipos e build, sem navegador. Os achados de autenticação da baseline de 2026-10-23 foram corrigidos em 2026-11-03 (B2–B4). Pendências conhecidas, sem detalhes: há dados institucionais no HEAD e dados sensíveis no histórico (O6/B5), e a gravação da solicitação de férias não funciona contra o schema (B14). `nova-senha/page.tsx` e `periodo-aquisitivo/page.tsx` estão vazios.
 
@@ -120,6 +120,8 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 | 2026-10-23 | OWASP ASVS 5.0 (autenticação e gestão de sessão) | https://owasp.org/www-project-application-security-verification-standard/ | adotar | checklist para B2 a B4 |
 | 2026-10-23 | Prisma 6.x atual (lock em 6.9.0) | https://github.com/prisma/prisma/releases | avaliar | atualizar na mesma major junto de B7 |
 | 2026-10-23 | `next/font/local` | https://nextjs.org/docs/app/api-reference/components/font | adotar | build sem rede externa (B8) |
+| 2026-12-15 | Release de segurança do Next.js de 2026-12-15 (8 high, 1 medium, 1 low; correção anunciada só para a linha 16.5.x) | https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026 | avaliar | no momento da auditoria ainda não publicada no npm; a tag `backport` segue em 15.5.29 (versão travada); se sair 15.5.30, aplicar como patch; caso contrário, B21 depende do dono |
+| 2026-12-15 | Express 4.22.3 e Axios 1.22.0 (lock em 4.22.3 e 1.21.0) | https://www.npmjs.com/package/axios | avaliar | `npm audit` sem aviso para as versões travadas; Axios 1.22 é minor, aceitar pelo Dependabot |
 
 ## 8. Ideias de features
 
@@ -158,3 +160,4 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 | 2026-11-24 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot, verde); sem feature (guardrail: só segurança e correção até a decisão de visibilidade); `depcheck` substituído por conferência de imports | `d942b41` resíduos de template e metadados dos pacotes (B13); B11 concluído | testes 62 → 62; cobertura 92,30% (igual); lint 0 erros/8 avisos (igual); build PASS; audit prod 0, dev 8 moderate (igual); O5 → monitorado | B14/B15 (pedem reabrir O1), B16 e B5 aguardam o dono; B8/B10 em objetivo monitorado |
 | 2026-12-01 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot); visibilidade `public` detectada, O1 e B1 reabertos e documento sanitizado; sem feature (guardrail: só segurança e correção) | `cdc7cc5` advisories de dev do frontend (B17); `6b9f4a6` e `cbb21c0` limite de login (B15); `46f03c0` validação da solicitação (B14 parcial); `8600573` `.gitignore` (B5 parcial) | testes 62 → 75; cobertura de linhas 92,30% → 94,01% (ramos 96,90% → 96,24%, ver seção 2); lint 0 erros/8 avisos (igual); build PASS; audit dev frontend 9 (1 critical) → 0; prod 0 | visibilidade (dono, urgente); B14 e B5 aguardam o dono; B8/B10 |
 | 2026-12-08 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot, verde); visibilidade ainda `public`; PRs #12/#13 já fechados (B18); radar: security release do Next.js em 2026-12-15 só na linha 16 (B21); sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | `aef1153` limite de tentativas na troca de senha (B20) | testes 75 → 79; cobertura de linhas 94,01% → 94,40%, ramos 96,24% → 96,46%; lint 0 erros/8 avisos (igual); tipos 0; build PASS; audit 0 nos dois pacotes (igual) | visibilidade (dono, urgente); B21 antes de 2026-12-15; B14 e B5 aguardam o dono; B8/B10 |
+| 2026-12-15 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (nenhum check); visibilidade ainda `public`; nenhum item elegível (B1, B5, B14, B16 e B21 dependem do dono; B8, B10 e B19 em objetivos monitorados); sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | — (somente este documento) | sem variação: 79 testes; 94,40% de linhas; 0 vulnerabilidades; lint 0 erros, 8 avisos | decisão de visibilidade (B1); Next.js 15.5.30 ou upgrade para 16 (B21) |
