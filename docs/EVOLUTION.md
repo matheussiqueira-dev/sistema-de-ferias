@@ -1,13 +1,13 @@
 # Plano de Evolução — sistema-de-ferias
 
-> Documento vivo, revisado semanalmente. Última revisão: 2026-12-15.
+> Documento vivo, revisado semanalmente. Última revisão: 2026-12-22.
 > Regra central: nenhuma mudança entra sem estar ligada a um objetivo desta página e sem manter ou melhorar as métricas da seção 2.
 
 ## 1. Identidade do projeto
 
 - **Propósito:** sistema interno de solicitação e acompanhamento de férias de servidores de um órgão público municipal: o servidor solicita o período, a gerência aprova ou reprova e a secretaria acompanha o controle geral.
 - **Tipo:** web app (Next.js) + API REST (Express) com banco PostgreSQL via Prisma.
-- **Stack:** backend Node.js (ESM, JavaScript), Express 4.22.3, Prisma 6.9.0 (`@prisma/client` e CLI), `bcryptjs` 3.0.2, `date-fns` 4, `jsonwebtoken` 9 (sessão em cookie HttpOnly); frontend Next.js 15.5.29 (App Router, Turbopack no dev), React 19, Tailwind CSS 3.4, Axios 1.21.0, Font Awesome 6 (`fontawesome-free`), ESLint 9 (`eslint-config-next` 15.5.29), TypeScript 5.
+- **Stack:** backend Node.js (ESM, JavaScript), Express 4.22.3, Prisma 6.9.0 (`@prisma/client` e CLI), `bcryptjs` 3.0.2, `date-fns` 4, `jsonwebtoken` 9 (sessão em cookie HttpOnly); frontend Next.js 15.5.31 (App Router, Turbopack no dev), React 19, Tailwind CSS 3.4, Axios 1.21.0, Font Awesome 6 (`fontawesome-free`), ESLint 9 (`eslint-config-next` 15.5.31), TypeScript 5.
 - **Gerenciador de pacotes:** npm, dois lockfiles (`backend/package-lock.json`, `frontend/package-lock.json`).
 - **Deploy:** nenhum configurado (sem `vercel.json`, Dockerfile ou compose no HEAD).
 - **Estrutura:** `backend/server.js` (inicialização), `backend/src/app.js` (`createApp`), `backend/src/auth/session.js` e `backend/src/middleware/auth.js` (sessão e papéis), `backend/src/controllers/` (auth, férias, gerências, painel e `solicitacaoController.js`, nunca montado em rota) e `backend/src/routes/` (auth, férias, gerências, painel), `backend/src/utils/feriasService.js`, `backend/test/`, `backend/prisma/schema.prisma` (schema `sist_ferias`); `frontend/src/app/` (rotas `/`, `/login`, `/tela`, `/solicitar-ferias`, `/gerencias`, `/cadastro-funcionario`, `/alterar-senha`, `/nova-senha`, `/periodo-aquisitivo`), `frontend/components/` (formulários, cabeçalho, filtros, cards), `frontend/lib/http.ts` (cliente com credenciais).
@@ -17,14 +17,14 @@
 
 | Verificação | Comando | Resultado | Data |
 | --- | --- | --- | --- |
-| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-12-15 |
-| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-12-15 |
-| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-12-15 |
-| Testes | `cd backend && npm test` | PASS: 79 passando / 0 falhando em 4 arquivos (Prisma substituído por mock, dados fictícios; sem mudança); frontend sem testes | 2026-12-15 |
-| Cobertura | `npm run test:coverage` (backend) | 94,40% de linhas e 96,46% de ramos no total (métrica do Node, inclui os arquivos de teste; sem mudança) | 2026-12-15 |
-| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-12-15 |
-| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 0; alerta moderate do Dependabot citado em 2026-12-01 segue não verificado (API de alertas inacessível, B19) | 2026-12-15 |
-| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); nenhum check run em `854cab0`; nenhum PR aberto; visibilidade ainda `public` | 2026-12-15 |
+| Instalação | `npm ci` (backend) / `npm ci` (frontend) | PASS / PASS | 2026-12-22 |
+| Lint | `npm run lint` (frontend) | PASS: 0 erros, 8 avisos (variáveis sem uso e `no-img-element`); backend sem linter | 2026-12-22 |
+| Typecheck | `npx tsc --noEmit` (frontend) | PASS (0 erros) | 2026-12-22 |
+| Testes | `cd backend && npm test` | PASS: 79 passando / 0 falhando em 4 arquivos (Prisma substituído por mock, dados fictícios; sem mudança; Next 15.5.31 desde `8630b6a`); frontend sem testes | 2026-12-22 |
+| Cobertura | `npm run test:coverage` (backend) | 94,40% de linhas e 96,46% de ramos no total (métrica do Node, inclui os arquivos de teste; sem mudança) | 2026-12-22 |
+| Build | `npm run build` (frontend) | PASS com respostas de fonte simuladas (`NEXT_FONT_GOOGLE_MOCKED_RESPONSES`); build com Google Fonts real não verificado até B8/B10. `npx prisma validate`: não verificado (download do engine bloqueado no ambiente) | 2026-12-22 |
+| Vulnerabilidades (audit) | `npm audit` | prod: 0 nos dois pacotes; com dev: backend 0, frontend 0 (antes da correção deste ciclo: 1 moderate em cada pacote, `semver`, GHSA-rfgr-cjwv-66j6, corrigido em `7e7b91f` e `8630b6a`); alerta moderate do Dependabot citado em 2026-12-01 segue não verificado (API de alertas inacessível, B19) | 2026-12-22 |
+| CI no GitHub | API do GitHub | nenhum workflow do repositório (B10); nenhum check run no último commit da branch padrão antes deste ciclo; API de alertas do Dependabot segue inacessível (403); nenhum PR aberto; visibilidade ainda `public` | 2026-12-22 |
 
 Observações: **em 2026-12-01 a API do GitHub informa visibilidade `public`** (em 2026-11-03 constava `private`; a data da mudança não é conhecida). Por isso este documento passa a descrever achados ainda não corrigidos só de forma genérica, e O1 volta a ativo. A API exige sessão: cookie HttpOnly com JWT, `JWT_SECRET` obrigatório na inicialização e `GESTOR_TIPOS_USUARIO` com os IDs de `tipo_user` de gestão (os IDs precisam vir do dono, seção 9). Desde 2026-12-01 há limite de falhas de login por IP e por matrícula (`6b9f4a6`); desde 2026-12-08, também na troca de senha, por IP e pela matrícula da sessão (`aef1153`). Nenhum fluxo foi exercitado contra banco real; a integração entre frontend e API foi conferida por tipos e build, sem navegador. Os achados de autenticação da baseline de 2026-10-23 foram corrigidos em 2026-11-03 (B2–B4). Pendências conhecidas, sem detalhes: há dados institucionais no HEAD e dados sensíveis no histórico (O6/B5), e a gravação da solicitação de férias não funciona contra o schema (B14). `nova-senha/page.tsx` e `periodo-aquisitivo/page.tsx` estão vazios.
 
@@ -85,7 +85,7 @@ Cada objetivo tem métrica, baseline e meta. Atingida a meta, o objetivo sai do 
 - [ ] **B16 (P2, O5)** Decidir o destino do controller de aprovação por gerente e secretaria, hoje sem rota: montar atrás de `requireGestor` com testes ou remover — decisão do dono (seção 9).
 - [x] **B17 (P3, O3)** (2026-12-01, `cdc7cc5`: `npm audit fix` sem `--force` passou a resolver; `@typescript-eslint` 8.74.0, `cross-spawn` 7.1.2, `sucrase` 3.35.1; frontend com 0 vulnerabilidades, inclusive dev) Acompanhar a correção de `minimatch`/`glob` na cadeia do ESLint — `npm audit` do frontend sem moderate.
 - [x] **B20 (P1, O1)** (2026-12-08, `aef1153`; o mesmo limitador em memória do login, com a matrícula lida da sessão; 5 falhas por matrícula e 20 por IP em 15 min; 4 testes) Limitar tentativas de credencial com falha nos fluxos autenticados — teste recebe 429 após o limite, contado pela matrícula da sessão.
-- [ ] **B21 (P1, O3)** Planejar a saída da linha 15 do Next.js antes da próxima security release: a de 2026-12-15 será publicada na linha 16.5.x e o aviso oficial não menciona backport para 15.5.x — decisão do dono sobre o upgrade major (seção 9); se houver backport, aplicar o patch na mesma linha.
+- [x] **B21 (P1, O3)** (2026-12-22, `8630b6a`; a release saiu com backport em 15.5.31, Maintenance LTS, então o patch foi aplicado na mesma linha, sem major; lint 0 erros/8 avisos, tipos, build e audit sem piora) Planejar a saída da linha 15 do Next.js antes da próxima security release: a de 2026-12-15 será publicada na linha 16.5.x e o aviso oficial não menciona backport para 15.5.x — decisão do dono sobre o upgrade major (seção 9); se houver backport, aplicar o patch na mesma linha.
 - [ ] **B19 (P2, O3)** Identificar e corrigir o alerta moderate do Dependabot que o `npm audit` não acusa — painel de alertas do repositório sem alertas abertos.
 - [x] **B18 (P3, O3)** (2026-12-08: fechados pelo próprio Dependabot em 2026-12-01, sem merge, após `cdc7cc5`) Fechar os PRs #12 e #13 do Dependabot, redundantes com `cdc7cc5` — PRs fechados ou rebaseados sem diff (decisão do dono, sem ação automática).
 - [x] **B13 (P3, O5)** (2026-11-24, `d942b41`; metadados da página, `lang="pt-BR"`, README do frontend, `postcss.config.mjs` sem uso removido, pois o Next carrega `postcss.config.js` primeiro; nomes de pacote neutros; `next.config.ts` mantido, já sem resíduo funcional) Limpar resíduos de template (`layout.tsx`, `frontend/README.md`, `next.config.ts`, `postcss.config` duplicado) e corrigir `package.json` do backend (`name`, `license` MIT, scripts `dev`/`start`) — arquivos coerentes com o `LICENSE`.
@@ -122,6 +122,9 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 | 2026-10-23 | `next/font/local` | https://nextjs.org/docs/app/api-reference/components/font | adotar | build sem rede externa (B8) |
 | 2026-12-15 | Release de segurança do Next.js de 2026-12-15 (8 high, 1 medium, 1 low; correção anunciada só para a linha 16.5.x) | https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026 | avaliar | no momento da auditoria ainda não publicada no npm; a tag `backport` segue em 15.5.29 (versão travada); se sair 15.5.30, aplicar como patch; caso contrário, B21 depende do dono |
 | 2026-12-15 | Express 4.22.3 e Axios 1.22.0 (lock em 4.22.3 e 1.21.0) | https://www.npmjs.com/package/axios | avaliar | `npm audit` sem aviso para as versões travadas; Axios 1.22 é minor, aceitar pelo Dependabot |
+| 2026-12-22 | Next.js December 2026 Security Release publicada em 16.5.2 (Active LTS) e 15.5.31 (Maintenance LTS) | https://nextjs.org/blog/december-2026-security-release | adotado | backport na linha 15; aplicado em `8630b6a` (B21) |
+| 2026-12-22 | GHSA-rfgr-cjwv-66j6 (`semver` ReDoS; moderate) | https://github.com/advisories/GHSA-rfgr-cjwv-66j6 | adotado | patch sem major nos dois pacotes |
+| 2026-12-22 | Express 4.22.3 (`latest-4`), Axios 1.22.0, Prisma 6.19.3 | https://www.npmjs.com/package/axios | avaliar | sem aviso no `npm audit`; O3 monitorado |
 
 ## 8. Ideias de features
 
@@ -147,7 +150,7 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 - O controller de aprovação por gerente e secretaria, sem rota: montar com testes (B16/F5) ou remover? Os códigos de cargo nele são reais?
 - B14: onde o modelo de dados deve guardar as datas solicitadas antes da aprovação (hoje só existem no registro de gozo, criado na aprovação)?
 - O logotipo institucional pode sair do HEAD (B5)? A troca muda a tela de login.
-- **Next.js 15 → 16 (B21):** a security release de 2026-12-15 sai na linha 16.5.x, sem backport anunciado para 15.5.x. Aprova o upgrade major (exige teste completo do frontend) ou prefere aguardar um eventual patch 15.5.30?
+- **Next.js 15 → 16:** a security release de 2026-12-15 teve backport para 15.5.31 (aplicado em `8630b6a`). A linha 15 está em Maintenance LTS: aprova planejar o upgrade major para 16.5.x (exige teste completo do frontend) ou prefere seguir nos backports?
 
 ## 10. Registro semanal
 
@@ -161,3 +164,4 @@ Itens a pesquisar e reavaliar toda semana (novas versões, bibliotecas, prática
 | 2026-12-01 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot); visibilidade `public` detectada, O1 e B1 reabertos e documento sanitizado; sem feature (guardrail: só segurança e correção) | `cdc7cc5` advisories de dev do frontend (B17); `6b9f4a6` e `cbb21c0` limite de login (B15); `46f03c0` validação da solicitação (B14 parcial); `8600573` `.gitignore` (B5 parcial) | testes 62 → 75; cobertura de linhas 92,30% → 94,01% (ramos 96,90% → 96,24%, ver seção 2); lint 0 erros/8 avisos (igual); build PASS; audit dev frontend 9 (1 critical) → 0; prod 0 | visibilidade (dono, urgente); B14 e B5 aguardam o dono; B8/B10 |
 | 2026-12-08 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (só Dependabot, verde); visibilidade ainda `public`; PRs #12/#13 já fechados (B18); radar: security release do Next.js em 2026-12-15 só na linha 16 (B21); sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | `aef1153` limite de tentativas na troca de senha (B20) | testes 75 → 79; cobertura de linhas 94,01% → 94,40%, ramos 96,24% → 96,46%; lint 0 erros/8 avisos (igual); tipos 0; build PASS; audit 0 nos dois pacotes (igual) | visibilidade (dono, urgente); B21 antes de 2026-12-15; B14 e B5 aguardam o dono; B8/B10 |
 | 2026-12-15 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (nenhum check); visibilidade ainda `public`; nenhum item elegível (B1, B5, B14, B16 e B21 dependem do dono; B8, B10 e B19 em objetivos monitorados); sem feature (guardrail: só segurança e correção até a decisão de visibilidade) | — (somente este documento) | sem variação: 79 testes; 94,40% de linhas; 0 vulnerabilidades; lint 0 erros, 8 avisos | decisão de visibilidade (B1); Next.js 15.5.30 ou upgrade para 16 (B21) |
+| 2026-12-22 | install, testes com cobertura, lint, tipos, build com fonte simulada e audit nos dois pacotes; CI consultado na API (nenhum workflow); visibilidade ainda `public`; 1 moderate novo (`semver`) por pacote; Next.js com backport de segurança na linha 15; sem feature (guardrail de O1) | `7e7b91f` `semver` no backend; `8630b6a` Next.js 15.5.31 e `semver` no frontend (B21) | audit 1+1 moderate → 0; testes 79 → 79; cobertura 94,40% (sem mudança); lint 0 erros/8 avisos | B1 (visibilidade) e demais itens dependem do dono |
